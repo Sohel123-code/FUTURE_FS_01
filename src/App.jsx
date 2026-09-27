@@ -32,7 +32,9 @@ export default function App() {
     }
   });
   const [paused, setPaused] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () =>
+      typeof window === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [mobileOpen, setMobileOpen] = useState(false);
   const progress = useRef(null);

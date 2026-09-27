@@ -42,8 +42,9 @@ export default function Home() {
             Aspiring AI/ML engineer <span>×</span> Creative problem solver
           </p>
           <p className="hero-description">
-            Turning complex problems into thoughtful, intelligent solutions.
-            Exploring the space where machine learning meets real-world impact.
+            I’m Md Khaja Eshaq, a Computer Science student in Visakhapatnam. I
+            build AI/ML applications and web experiences that turn complex
+            problems into useful, real-world solutions.
           </p>
           <div className="hero-buttons">
             <Link to="/projects" className="button button-dark">
