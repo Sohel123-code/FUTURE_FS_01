@@ -123,4 +123,41 @@ export const hackathonProjects = [
   },
 ];
 
-export const projects = [...hackathonProjects, ...basicProjects];
+const projectCover = (background, accent, title, subtitle, graphic) =>
+  "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+    <rect width="800" height="450" fill="${background}"/>
+    <g fill="none" stroke="${accent}" transform="translate(610 225)">${graphic}</g>
+    <g font-family="Arial,sans-serif">
+      <text x="64" y="195" fill="${accent}" font-size="16" letter-spacing="3">${subtitle}</text>
+      <text x="60" y="266" fill="white" font-size="56" font-weight="bold" letter-spacing="-2">${title}</text>
+    </g>
+  </svg>`);
+
+export const projects = [
+  {
+    title: "SPILL FORENSICS",
+    desc: "Detects oil spills in satellite images and traces them to possible sources using vessel movements.",
+    img: projectCover("#071e30", "#55e2d4", "Spill Forensics", "OIL SPILL INTELLIGENCE", `
+      <g opacity=".4"><circle r="148"/><circle r="102"/><circle r="56"/>
+        <path d="M-170 0H170M0-170V170"/></g>
+      <path d="M0 0L100-109A148 148 0 0 1 148 0Z" fill="#55e2d4" fill-opacity=".2"/>
+      <path d="M-86 54Q-20 74 12 0T88-60" stroke-width="4" stroke-dasharray="7 7"/>
+      <circle cx="-86" cy="54" r="9" fill="#ffac5d"/><circle cx="88" cy="-60" r="7" fill="#55e2d4"/>`),
+    link: "https://main-user-interface.vercel.app/",
+    tags: ["AI", "Computer Vision", "Remote Sensing", "Deep Learning", "Geospatial Analysis"],
+  },
+  {
+    title: "FITZER",
+    desc: "Personalized workouts, meal plans and an AI coach for fitness and nutrition questions.",
+    img: projectCover("#151715", "#c1fa53", "Fitzer", "TRAIN. FUEL. TRANSFORM.", `
+      <g stroke-width="18" stroke-linecap="round" transform="rotate(-38)">
+        <circle r="142" opacity=".14"/><circle r="142" stroke-dasharray="640 900"/>
+        <circle r="108" stroke-dasharray="410 680" opacity=".55"/>
+        <path d="M-70 0H70M-48-30V30M48-30V30M-68-13V13M68-13V13" stroke="white"/>
+      </g>`),
+    link: "https://fitzer-three.vercel.app/",
+    tags: ["AI", "Full-Stack Development", "Responsive Design", "Vercel"],
+  },
+  ...hackathonProjects,
+  ...basicProjects,
+];

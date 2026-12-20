@@ -38,7 +38,7 @@ export function observeReveal(element) {
   }
 
   const onFocus = () => reveal(element);
-  element.classList.add("reveal-pending");
+  // Let the exit observer mark only offscreen sections for a scroll reveal.
   element.addEventListener("focusin", onFocus);
   elements.add(element);
   entryObserver.observe(element);

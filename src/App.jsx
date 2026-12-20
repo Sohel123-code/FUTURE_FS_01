@@ -8,8 +8,6 @@ import Connect from "./pages/Connect.jsx";
 import Contact from "./pages/Contact.jsx";
 import SEOHead from "./components/SEOHead.jsx";
 import Icon from "./components/Icon.jsx";
-import PageTransition from "./components/PageTransition.jsx";
-import { getPageMotion } from "./data/pageMotion.js";
 import "./styles.css";
 import "./responsive.css";
 import "./motion.css";
@@ -112,7 +110,6 @@ export default function App() {
   return (
     <>
       <SEOHead />
-      <PageTransition key={pathname} pathname={pathname} disabled={paused} />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
@@ -186,11 +183,7 @@ export default function App() {
         />
       )}
       <main id="main-content" tabIndex={-1}>
-        <div
-          key={pathname}
-          className="page-enter page-arriving"
-          data-page={getPageMotion(pathname).kind}
-        >
+        <div key={pathname}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
