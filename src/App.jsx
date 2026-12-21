@@ -8,34 +8,97 @@ import Connect from "./pages/Connect.jsx";
 import Contact from "./pages/Contact.jsx";
 import SEOHead from "./components/SEOHead.jsx";
 import Icon from "./components/Icon.jsx";
+import { projects, hackathonProjects } from "./data/projects.js";
+import { certificates } from "./data/certificates.js";
 import "./styles.css";
 import "./responsive.css";
 import "./motion.css";
+import "./template.css";
 
 const navLinks = [
   { to: "/", label: "Home" },
+  { to: "/projects", label: "Work" },
   { to: "/about", label: "About" },
-  { to: "/projects", label: "Projects" },
   { to: "/certificates", label: "Certificates" },
   { to: "/connect", label: "Connect" },
+  { to: "/contact", label: "Contact" },
 ];
 
+const highlights = [
+  { value: projects.length, label: "Projects", to: "/projects" },
+  { value: hackathonProjects.length, label: "Hackathon builds", to: "/projects" },
+  { value: certificates.length, label: "Certificates", to: "/certificates" },
+];
+
+function Cover() {
+  const name = "Md Khaja Eshaq";
+  return (
+    <div className="cover">
+      <div className="cover-frame">
+        <img
+          src="/photos/eshaq-speaking.png"
+          alt="Md Khaja Eshaq speaking at a lectern"
+          fetchPriority="high"
+        />
+        <div className="cover-caption">
+          Aspiring AI/ML engineer<br />and web developer<br />Visakhapatnam, India
+        </div>
+        <Link className="cover-contact" to="/contact">Open to collaboration<br />Get in touch ↗</Link>
+        <div className="cover-name" aria-label={name} role="img">
+          {Array.from(name, (letter, index) => (
+            <span key={index} aria-hidden="true" style={{ "--offset": Math.abs(6 - index) + "%" }}>
+              {letter}
+            </span>
+          ))}
+        </div>
+        <a className="cover-scroll" href="#overview">Scroll ↓</a>
+      </div>
+      <div className="cover-overview" id="overview">
+        <p>I build AI and web applications. <span>My favorite part is turning a complicated problem into something simple to use.</span></p>
+        <div className="cover-stats">
+          {highlights.map(({ value, label, to }) => (
+            <Link key={label} to={to}>
+              <strong>{value}</strong>
+              {label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ContactDraft() {
+  function compose(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const body = `Hello Eshaq, I am ${data.get("name")}. I am making ${data.get("project")} and need ${data.get("help")}. Write back to ${data.get("email")}.`;
+    window.location.href = `mailto:mdsohel46940@gmail.com?subject=Project%20enquiry&body=${encodeURIComponent(body)}`;
+  }
+
+  return (
+    <section className="contact-draft" aria-label="Email Eshaq">
+      <form onSubmit={compose}>
+        Hello Eshaq, I am <input aria-label="Your name" name="name" autoComplete="name" placeholder="your name" required />.{" "}
+        I am making <input aria-label="Project" name="project" placeholder="a new app" required />{" "}
+        and need <input aria-label="Help needed" name="help" placeholder="a developer" required />.{" "}
+        Write back to <input aria-label="Your email" type="email" name="email" autoComplete="email" placeholder="your email" required />.
+        <button type="submit">Open email draft ↗</button>
+      </form>
+    </section>
+  );
+}
+
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, key: locationKey } = useLocation();
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem("eshaq-theme") === "dark" ? "dark" : "light";
+      return localStorage.getItem("eshaq-theme") === "light" ? "light" : "dark";
     } catch {
-      return "light";
+      return "dark";
     }
   });
-  const [paused, setPaused] = useState(
-    () =>
-      typeof window === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
   const [mobileOpen, setMobileOpen] = useState(false);
-  const progress = useRef(null);
   const menuButton = useRef(null);
   const previousPath = useRef(pathname);
 
@@ -43,7 +106,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#15251f" : "#f6f6ee");
+      ?.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
     try {
       localStorage.setItem("eshaq-theme", theme);
     } catch {
@@ -51,11 +114,10 @@ export default function App() {
     }
   }, [theme]);
   useEffect(() => {
-    document.documentElement.classList.toggle("motion-paused", paused);
-  }, [paused]);
-  useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = (event) => setPaused(event.matches);
+    const onChange = () =>
+      document.documentElement.classList.toggle("motion-paused", preference.matches);
+    onChange();
     preference.addEventListener("change", onChange);
     return () => preference.removeEventListener("change", onChange);
   }, []);
@@ -65,21 +127,7 @@ export default function App() {
     if (previousPath.current !== pathname)
       document.getElementById("main-content")?.focus({ preventScroll: true });
     previousPath.current = pathname;
-  }, [pathname]);
-  useEffect(() => {
-    const onScroll = () => {
-      const height = document.documentElement.scrollHeight - window.innerHeight;
-      if (progress.current)
-        progress.current.style.transform = `scaleX(${height > 0 ? window.scrollY / height : 0})`;
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [pathname]);
+  }, [pathname, locationKey]);
   useEffect(() => {
     if (!mobileOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -116,10 +164,10 @@ export default function App() {
       <header className="site-header">
         <div className="nav-wrap container">
           <Link to="/" className="brand" aria-label="Eshaq home">
-            eshaq<span className="brand-dot">.</span>
-            <span className="brand-asterisk" aria-hidden="true">
-              ✳
-            </span>
+            <svg width="66" height="30" viewBox="0 0 66 30" fill="currentColor" aria-hidden="true">
+              <path d="M1 15 51 12v6ZM10 11l40-6v5ZM10 19l40 6v-5Z" />
+              <circle cx="51" cy="15" r="14" />
+            </svg>
           </Link>
           <nav
             className={`main-nav ${mobileOpen ? "is-open" : ""}`}
@@ -131,20 +179,8 @@ export default function App() {
                 {link.label}
               </NavLink>
             ))}
-            <NavLink to="/contact" className="mobile-contact">
-              Let’s talk <Icon name="arrow" size={16} />
-            </NavLink>
           </nav>
           <div className="nav-actions">
-            <button
-              className="icon-button motion-toggle"
-              onClick={() => setPaused((value) => !value)}
-              aria-label={paused ? "Enable animations" : "Pause animations"}
-              title={paused ? "Enable animations" : "Pause animations"}
-              aria-pressed={paused}
-            >
-              <Icon name={paused ? "play" : "pause"} size={16} />
-            </button>
             <button
               className="icon-button theme-toggle"
               onClick={() =>
@@ -154,9 +190,6 @@ export default function App() {
             >
               <Icon name={theme === "light" ? "moon" : "sun"} size={19} />
             </button>
-            <Link className="button button-dark nav-contact" to="/contact">
-              Let’s talk <Icon name="arrow" size={17} />
-            </Link>
             <button
               ref={menuButton}
               className="icon-button menu-toggle"
@@ -169,7 +202,6 @@ export default function App() {
             </button>
           </div>
         </div>
-        <div className="scroll-progress" ref={progress} />
       </header>
       {mobileOpen && (
         <button
@@ -184,6 +216,7 @@ export default function App() {
       )}
       <main id="main-content" tabIndex={-1}>
         <div key={pathname}>
+          {pathname === "/" && <Cover />}
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
@@ -206,6 +239,7 @@ export default function App() {
               }
             />
           </Routes>
+          <ContactDraft />
         </div>
       </main>
       <footer className="site-footer container">

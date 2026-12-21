@@ -1,7 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import speakingImg from "../assets/s1.jpeg";
-import { portrait, outdoors } from "../data/photos.js";
 import mainResume from "../assets/certificates/Main_resume.pdf";
 import { hackathonProjects, projects } from "../data/projects.js";
 import { certificates } from "../data/certificates.js";
@@ -9,6 +7,12 @@ import Icon from "../components/Icon.jsx";
 import Reveal from "../components/Reveal.jsx";
 import ProjectCard from "../components/ProjectCard.jsx";
 import { SectionHeading, ContactBanner } from "../components/Shared.jsx";
+
+const featuredProjects = [
+  projects.find(({ title }) => title === "SPILL FORENSICS"),
+  projects.find(({ title }) => title === "FITZER"),
+  hackathonProjects.find(({ title }) => title === "BEYOND DEGREES"),
+].filter(Boolean);
 
 const toolkit = [
   "Python",
@@ -28,23 +32,31 @@ export default function Home() {
             <span className="status-dot" /> HEY THERE, I’M MD KHAJA ESHAQ
           </p>
           <h1 id="hero-title">
-            A curious mind.
-            <br />A builder’s{" "}
-            <span className="heading-heart">
-              heart
-              <svg viewBox="0 0 220 20" aria-hidden="true">
-                <path d="M5 11C57 1 145 0 210 9M18 17c61-7 135-6 176-1" />
-              </svg>
+            <span className="intro-line">A curious mind.</span>
+            <br />
+            <span className="intro-line">
+              A builder’s{" "}
+              <span className="heading-heart">
+                heart
+                <svg viewBox="0 0 220 20" aria-hidden="true">
+                  <path d="M5 11C57 1 145 0 210 9M18 17c61-7 135-6 176-1" />
+                </svg>
+              </span>
+              <span className="lime-period">.</span>
             </span>
-            <span className="lime-period">.</span>
           </h1>
           <p className="hero-role">
             Aspiring AI/ML engineer <span>×</span> Creative problem solver
           </p>
           <p className="hero-description">
-            I’m Md Khaja Eshaq, a Computer Science student in Visakhapatnam. I
-            build AI/ML applications and web experiences that turn complex
-            problems into useful, real-world solutions.
+            {"I’m Md Khaja Eshaq, a Computer Science student in Visakhapatnam. I build AI/ML applications and web experiences that turn complex problems into useful, real-world solutions."
+              .split(" ")
+              .map((word, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 && " "}
+                  <span style={{ "--word": index }}>{word}</span>
+                </React.Fragment>
+              ))}
           </p>
           <div className="hero-buttons">
             <Link to="/projects" className="button button-dark">
@@ -76,13 +88,11 @@ export default function Home() {
           <div className="portrait-card">
             <div className="portrait-photo">
               <img
-                src={portrait.src}
-                srcSet={portrait.srcSet}
-                sizes="(max-width: 700px) 80vw, 360px"
-                alt="Md Khaja Eshaq smiling in a blue suit"
-                width="960"
-                height="1440"
-                fetchPriority="high"
+                src="/photos/file_00000000e5a08211942ecba7c2a8b32c.png"
+                alt="Md Khaja Eshaq in a black suit"
+                width="1199"
+                height="1312"
+                loading="lazy"
               />
             </div>
             <div className="portrait-caption">
@@ -159,7 +169,7 @@ export default function Home() {
       </div>
       <section className="section container" id="selected-work">
         <SectionHeading
-          number="01"
+          number="02"
           eyebrow="SELECTED WORK"
           title="Small ideas."
           accent="Real impact."
@@ -172,40 +182,46 @@ export default function Home() {
           </Link>
         </SectionHeading>
         <div className="project-grid featured-grid">
-          {hackathonProjects
-            .slice(0, 2)
-            .concat(
-              projects.find((project) => project.title === "SMS PREDICTOR"),
-            )
-            .map((project, index) => (
-              <ProjectCard
-                key={project.title}
-                project={project}
-                index={index}
-              />
-            ))}
+          {featuredProjects.map((project, index) => (
+            <ProjectCard key={project.title} project={project} index={index} />
+          ))}
         </div>
         <p className="section-footnote">
           <span className="status-dot" /> A few things I’ve built, broken,
           learned from, and made better.
         </p>
       </section>
+      <section className="container award" aria-labelledby="samartha-award">
+        <Reveal className="award-copy">
+          <p className="eyebrow">03 — SAMARTHA HACKATHON · VIGNAN’S</p>
+          <h2 id="samartha-award">Consolation Prize <em>· ₹5,000</em></h2>
+          <p><strong>Built and presented a working solution on stage.</strong></p>
+          <p>Recognized for developing an innovative technology solution.</p>
+        </Reveal>
+        <Reveal className="award-photo" delay={100}>
+          <img
+            src="/photos/WhatsApp Image 2026-12-21 at 11.15.15 PM.jpeg"
+            alt="Teams holding their prizes on stage at the Samartha Hackathon at Vignan’s"
+            width="1600"
+            height="715"
+            loading="lazy"
+          />
+        </Reveal>
+      </section>
       <section className="about-feature">
         <div className="container about-feature-grid">
           <Reveal className="about-photo about-photo-collage">
             <img
-              src={outdoors.src}
-              srcSet={outdoors.srcSet}
-              sizes="(max-width: 700px) 90vw, 500px"
-              alt="Eshaq smiling outdoors among the trees"
-              width="960"
-              height="540"
+              src="/photos/WhatsApp Image 2026-12-21 at 11.15.15 PM (1).jpeg"
+              alt="The team on stage at the Samartha Hackathon"
+              width="1040"
+              height="692"
               loading="lazy"
             />
             <img
               className="story-inset"
-              src={speakingImg}
-              alt="Sharing ideas at a technical presentation"
+              src="/photos/WhatsApp Image 2026-12-21 at 10.47.19 PM.jpeg"
+              alt="Eshaq presenting at a microphone"
               loading="lazy"
             />
             <span className="photo-sticker">
@@ -217,7 +233,7 @@ export default function Home() {
             <span className="photo-corner">IN MY ELEMENT ↗</span>
           </Reveal>
           <Reveal className="about-feature-copy" delay={100}>
-            <p className="eyebrow">02 / THE HUMAN BEHIND THE WORK</p>
+            <p className="eyebrow">04 / THE HUMAN BEHIND THE WORK</p>
             <h2>
               Forever a student.
               <br />
@@ -260,7 +276,7 @@ export default function Home() {
       </section>
       <section className="section container">
         <SectionHeading
-          number="03"
+          number="05"
           eyebrow="WHAT I BRING TO THE TABLE"
           title="Built on curiosity."
           accent="Backed by skills."

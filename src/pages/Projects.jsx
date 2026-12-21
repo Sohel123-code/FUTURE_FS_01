@@ -23,9 +23,11 @@ const filters = [
 
 export default function Projects() {
   const [active, setActive] = useState("all");
+  const [view, setView] = useState("Reel");
+  const [current, setCurrent] = useState(0);
   const selected = filters.find((filter) => filter.key === active);
   return (
-    <div className="container interior-page">
+    <div className="container interior-page work-page">
       <PageHeading
         eyebrow="THE PROJECT COLLECTION"
         title="From “what if”"
@@ -38,20 +40,53 @@ export default function Projects() {
             className={active === filter.key ? "filter active" : "filter"}
             key={filter.key}
             aria-pressed={active === filter.key}
-            onClick={() => setActive(filter.key)}
+            onClick={() => {
+              setActive(filter.key);
+              setCurrent(0);
+            }}
           >
             {filter.label}
             <span>{filter.items.length}</span>
           </button>
         ))}
+        <div className="view-switch" role="group" aria-label="Project view">
+          {["Reel", "Grid"].map((mode) => (
+            <button key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>
+              {mode}
+            </button>
+          ))}
+        </div>
       </div>
       <p className="results-count" role="status">
         {selected.items.length} projects · {selected.label}
       </p>
-      <div className="project-grid" key={active}>
+      <div
+        className={view === "Reel" ? "project-reel" : "project-grid"}
+        key={active + view}
+        style={{ "--count": selected.items.length }}
+      >
         {selected.items.map((project, index) => (
-          <ProjectCard project={project} index={index} key={project.title} />
+          view === "Reel" ? (
+            <a
+              key={project.title}
+              className={current === index ? "is-current" : ""}
+              href={project.link}
+              target="_blank"
+              rel="noreferrer"
+              onMouseEnter={() => setCurrent(index)}
+              onFocus={() => setCurrent(index)}
+            >
+              {project.title}
+              <small>{project.tags.join(" · ")}</small>
+            </a>
+          ) : <ProjectCard project={project} index={index} key={project.title} />
         ))}
+        {view === "Reel" && selected.items.length > 0 && (
+          <a className="reel-preview" href={selected.items[current].link}
+            target="_blank" rel="noreferrer" aria-label={selected.items[current].title}>
+            <img key={selected.items[current].title} src={selected.items[current].img} alt="" />
+          </a>
+        )}
       </div>
       <div className="github-note">
         <Icon name="github" size={25} />
