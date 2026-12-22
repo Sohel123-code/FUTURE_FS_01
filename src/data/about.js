@@ -2,8 +2,7 @@ import photo1 from "../assets/photo.jpeg";
 import photo2 from "../assets/photo2.jpeg";
 import profile2 from "../assets/profile2.jpeg";
 import profile3 from "../assets/profile3.jpeg";
-import originalPortrait from "../assets/profile.jpg";
-import { portrait, outdoors } from "./photos.js";
+import { outdoors } from "./photos.js";
 
 export const sections = [
   {
@@ -15,6 +14,9 @@ export const sections = [
     ],
   },
 ];
+
+export const semesterGrades = ["9.03", "9.80", "9.40", "9.10"];
+export const cgpa = "9.33";
 
 export const education = [
   {
@@ -30,7 +32,7 @@ export const education = [
   {
     label: "B.Tech CSE",
     place: "Vignan Institute of Technology, Visakhapatnam",
-    desc: "Currently pursuing B.Tech in CSE with 1st Sem SGPA 9.03 and 2nd Sem SGPA 9.80 and 3rd sem 9.4, actively involved in coding, projects and technical events.",
+    desc: `My CGPA is ${cgpa} after four semesters of B.Tech in CSE. I earned a ${semesterGrades[3]} SGPA in semester 4 and take part in coding projects and technical events.`,
   },
 ];
 
@@ -101,9 +103,8 @@ export const galleryPhotos = [
   },
   { ...outdoors, caption: "A little sunshine between the lines of code" },
   {
-    ...portrait,
-    caption: "The person behind the projects",
-    position: "center 25%",
+    src: "/photos/eshaq-iit-bombay.webp",
+    caption: "Representing my college as Vice President at IIT Bombay’s E-Summit.",
   },
   {
     src: profile2,
@@ -121,5 +122,4 @@ export const galleryPhotos = [
     src: photo2,
     caption: "IDE Bootcamp — Inauguration Ceremony",
   },
-  { src: originalPortrait, caption: "Finding a little inspiration outdoors" },
 ];

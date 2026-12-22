@@ -1,7 +1,9 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   sections,
   education,
+  semesterGrades,
+  cgpa,
   skillCategories,
   achievements,
   galleryPhotos,
@@ -39,9 +41,51 @@ function AboutTimeline({ children }) {
   );
 }
 
+function StoryTitle() {
+  const first = "Good questions.";
+  const second = "Better possibilities.";
+  const letters = (line, offset) => Array.from(line, (letter, index) => (
+    <span key={index} style={{ "--letter": index + offset }}>{letter}</span>
+  ));
+
+  return (
+    <Reveal as="h2" className="story-title" aria-label={`${first} ${second}`}>
+      <span aria-hidden="true">{letters(first, 0)}</span>
+      <br />
+      <em aria-hidden="true">{letters(second, first.length + 4)}</em>
+    </Reveal>
+  );
+}
+
 export default function About() {
   const [activePhoto, setActivePhoto] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [inView, setInView] = useState(false);
+  const gallery = useRef(null);
   const gesture = useRef(null);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setPlaying(!motion.matches);
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.intersectionRatio >= 0.5);
+    }, { threshold: 0.5 });
+    observer.observe(gallery.current);
+    return () => {
+      motion.removeEventListener("change", syncMotion);
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !inView) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) setActivePhoto((index) => (index + 1) % galleryPhotos.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [playing, inView, activePhoto]);
+
   const changePhoto = (direction) =>
     setActivePhoto(
       (index) =>
@@ -62,11 +106,7 @@ export default function About() {
           <p className="eyebrow">
             HELLO, I’M ESHAQ <span aria-hidden="true">↗</span>
           </p>
-          <h2>
-            Good questions.
-            <br />
-            <em>Better possibilities.</em>
-          </h2>
+          <StoryTitle />
           {sections[0].content.map((text) => (
             <p key={text}>{text}</p>
           ))}
@@ -79,6 +119,8 @@ export default function About() {
         <Reveal className="gallery" delay={100}>
           <div
             className="gallery-stage"
+            ref={gallery}
+            onFocus={() => setPlaying(false)}
             tabIndex={0}
             role="group"
             aria-label="Photo gallery. Swipe left or right, or use the arrow keys, to change photos."
@@ -118,7 +160,7 @@ export default function About() {
                 loading={index ? "lazy" : "eager"}
               />
             ))}
-            <div className="gallery-caption" aria-live="polite">
+            <div className="gallery-caption" aria-live={playing ? "off" : "polite"}>
               <span>
                 {String(activePhoto + 1).padStart(2, "0")} /{" "}
                 {String(galleryPhotos.length).padStart(2, "0")}
@@ -129,6 +171,14 @@ export default function About() {
           <div className="gallery-controls">
             <span>Little moments. Big memories.</span>
             <div className="gallery-arrows">
+              <button
+                className="icon-button"
+                type="button"
+                aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+                onClick={() => setPlaying((value) => !value)}
+              >
+                <Icon name={playing ? "pause" : "play"} size={17} />
+              </button>
               <button
                 className="icon-button gallery-previous"
                 onClick={() => changePhoto(-1)}
@@ -179,20 +229,14 @@ export default function About() {
             </Reveal>
           ))}
         </div>
-        <div className="semester-strip">
-          <span>THE LEARNING CURVE</span>
-          <div>
-            <strong>9.03</strong>
-            <span>Semester 01</span>
-          </div>
-          <div>
-            <strong>9.80</strong>
-            <span>Semester 02</span>
-          </div>
-          <div>
-            <strong>9.40</strong>
-            <span>Semester 03</span>
-          </div>
+          <div className="semester-strip" style={{ columnGap: "min(2vw, 30px)" }}>
+            <span>OVERALL CGPA · {cgpa}</span>
+            {semesterGrades.map((grade, index) => (
+              <div key={index}>
+                <strong>{grade}</strong>
+                <span>Sem {index + 1} SGPA</span>
+              </div>
+            ))}
           <Icon name="arrow" size={38} />
         </div>
       </section>

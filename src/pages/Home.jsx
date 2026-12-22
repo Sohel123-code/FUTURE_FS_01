@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import mainResume from "../assets/certificates/Main_resume.pdf";
 import { hackathonProjects, projects } from "../data/projects.js";
 import { certificates } from "../data/certificates.js";
+import { cgpa, semesterGrades } from "../data/about.js";
 import Icon from "../components/Icon.jsx";
 import Reveal from "../components/Reveal.jsx";
 import ProjectCard from "../components/ProjectCard.jsx";
@@ -255,7 +256,7 @@ export default function Home() {
                 <Icon name="arrow" size={18} />
               </span>
             </Link>
-            <div className="about-stats">
+            <div className="about-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div>
                 <strong>
                   {projects.length}
@@ -268,8 +269,12 @@ export default function Home() {
                 <span>Learning milestones</span>
               </div>
               <div>
-                <strong>9.80</strong>
-                <span>2nd semester SGPA</span>
+                <strong>{semesterGrades[3]}</strong>
+                <span>Semester 4 SGPA</span>
+              </div>
+              <div>
+                <strong>{cgpa}</strong>
+                <span>Overall CGPA</span>
               </div>
             </div>
           </Reveal>
