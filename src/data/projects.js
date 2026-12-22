@@ -10,7 +10,7 @@ import otpImg from "../assets/otp generator.webp";
 import smsPredictorImg from "../assets/sms_predictor.png";
 import cleanSlateImg from "../assets/cleanslate.png";
 import ecosphereImg from "../assets/ecosphere.jpg";
-import beyondDegreesImg from "../assets/Screenshot 2026-06-26 202042.png";
+import beyondDegreesImg from "../assets/beyond-degrees.webp";
 
 export const basicProjects = [
   {

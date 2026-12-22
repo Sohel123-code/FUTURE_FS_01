@@ -95,6 +95,10 @@ export const achievements = [
 
 // Gallery photos with captions
 export const galleryPhotos = [
+  {
+    src: "/photos/eshaq-team.webp",
+    caption: "With my team at the exhibition",
+  },
   { ...outdoors, caption: "A little sunshine between the lines of code" },
   {
     ...portrait,

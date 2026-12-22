@@ -88,7 +88,8 @@ export default function Home() {
           <div className="portrait-card">
             <div className="portrait-photo">
               <img
-                src="/photos/file_00000000e5a08211942ecba7c2a8b32c.png"
+                src="/photos/eshaq-portrait.webp"
+                decoding="async"
                 alt="Md Khaja Eshaq in a black suit"
                 width="1199"
                 height="1312"

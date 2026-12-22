@@ -1,11 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home.jsx";
-import About from "./pages/About.jsx";
-import Projects from "./pages/Projects.jsx";
-import Certificates from "./pages/Certificates.jsx";
-import Connect from "./pages/Connect.jsx";
-import Contact from "./pages/Contact.jsx";
 import SEOHead from "./components/SEOHead.jsx";
 import Icon from "./components/Icon.jsx";
 import { projects, hackathonProjects } from "./data/projects.js";
@@ -14,6 +9,14 @@ import "./styles.css";
 import "./responsive.css";
 import "./motion.css";
 import "./template.css";
+
+const lazyPages = {
+  About: React.lazy(() => import("./pages/About.jsx")),
+  Projects: React.lazy(() => import("./pages/Projects.jsx")),
+  Certificates: React.lazy(() => import("./pages/Certificates.jsx")),
+  Connect: React.lazy(() => import("./pages/Connect.jsx")),
+  Contact: React.lazy(() => import("./pages/Contact.jsx")),
+};
 
 const navLinks = [
   { to: "/", label: "Home" },
@@ -36,7 +39,10 @@ function Cover() {
     <div className="cover">
       <div className="cover-frame">
         <img
-          src="/photos/eshaq-speaking.png"
+          src="/photos/eshaq-speaking.webp"
+          width="1672"
+          height="941"
+          decoding="async"
           alt="Md Khaja Eshaq speaking at a lectern"
           fetchPriority="high"
         />
@@ -89,30 +95,72 @@ function ContactDraft() {
   );
 }
 
-export default function App() {
-  const { pathname, key: locationKey } = useLocation();
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem("eshaq-theme") === "light" ? "light" : "dark";
-    } catch {
-      return "dark";
-    }
-  });
+// Resolve the new snapshot only after the lazy route has mounted.
+function RouteReady({ pending }) {
+  useEffect(() => {
+    pending.current?.();
+    pending.current = null;
+  }, [pending]);
+  return null;
+}
+
+export default function App({ pages = lazyPages }) {
+  const { About, Projects, Certificates, Connect, Contact } = pages;
+  const location = useLocation();
+  const [displayed, setDisplayed] = useState(location);
+  const { pathname, key: locationKey } = displayed;
+  const pending = useRef(null);
+  const [theme, setTheme] = useState("dark");
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef(null);
   const previousPath = useRef(pathname);
 
   useEffect(() => {
+    if (location.key === displayed.key) return;
+    setMobileOpen(false);
+    if (location.pathname === displayed.pathname || !document.startViewTransition ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayed(location);
+      return;
+    }
+    let cancelled = false;
+    const transition = document.startViewTransition(() => {
+      if (cancelled) return;
+      return new Promise((resolve) => {
+        pending.current = resolve;
+        setDisplayed(location);
+      });
+    });
+    return () => {
+      cancelled = true;
+      pending.current?.();
+      pending.current = null;
+      transition.skipTransition();
+    };
+  }, [location]);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("eshaq-theme") === "light") setTheme("light");
+    } catch {
+      /* Storage can be disabled. */
+    }
+  }, []);
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
+  }, [theme]);
+  function toggleTheme() {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
     try {
-      localStorage.setItem("eshaq-theme", theme);
+      localStorage.setItem("eshaq-theme", next);
     } catch {
       /* Storage can be disabled. */
     }
-  }, [theme]);
+  }
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = () =>
@@ -183,9 +231,7 @@ export default function App() {
           <div className="nav-actions">
             <button
               className="icon-button theme-toggle"
-              onClick={() =>
-                setTheme((value) => (value === "light" ? "dark" : "light"))
-              }
+              onClick={toggleTheme}
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
             >
               <Icon name={theme === "light" ? "moon" : "sun"} size={19} />
@@ -217,7 +263,12 @@ export default function App() {
       <main id="main-content" tabIndex={-1}>
         <div key={pathname}>
           {pathname === "/" && <Cover />}
-          <Routes>
+          <React.Suspense fallback={
+            <div className="container interior-page" role="status" style={{ minHeight: "100svh" }}>
+              Loading…
+            </div>
+          }>
+          <Routes location={displayed}>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/projects" element={<Projects />} />
@@ -239,6 +290,8 @@ export default function App() {
               }
             />
           </Routes>
+          <RouteReady pending={pending} />
+          </React.Suspense>
           <ContactDraft />
         </div>
       </main>

@@ -14,6 +14,31 @@ import {
 import Icon from "../components/Icon.jsx";
 import Reveal from "../components/Reveal.jsx";
 
+const milestones = [
+  ["B.Tech in CSE", "Vignan Institute of Technology"],
+  ["Samartha Hackathon", "Consolation Prize · ₹5,000"],
+  ["Intermediate (MPC)", "Aakash Institute"],
+  ["Schooling", "Siva Sivani Public School"],
+];
+
+function AboutTimeline({ children }) {
+  return (
+    <section className="timeline-track" aria-label="My journey">
+      <div className="timeline-stage">
+        {children}
+        <div className="timeline-bands">
+          {milestones.map(([title, detail]) => (
+            <div className="timeline-row" key={title}>
+              <div className="timeline-image" aria-hidden="true" />
+              <p><strong>{title}</strong><span>{detail}</span></p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function About() {
   const [activePhoto, setActivePhoto] = useState(0);
   const gesture = useRef(null);
@@ -23,13 +48,15 @@ export default function About() {
         (index + direction + galleryPhotos.length) % galleryPhotos.length,
     );
   return (
-    <div className="container interior-page">
-      <PageHeading
+    <div className="container interior-page about-page">
+      <AboutTimeline>
+        <PageHeading
         eyebrow="A LITTLE MORE ABOUT ME"
         title="Curious by nature."
         accent="Builder by choice."
         description="Computer Science student. AI explorer. Teammate. Always a work in progress."
       />
+      </AboutTimeline>
       <div className="about-intro-grid">
         <Reveal className="about-story">
           <p className="eyebrow">
