@@ -1,20 +1,12 @@
 @font-face { font-family: "Geist"; src: url("https://fonts.gstatic.com/s/geist/v5/gyBhhwUxId8gMGYQMKR3pzfaWI_RruM4mJPby1QNtA.woff2"); font-display: swap; font-style: normal; font-weight: 500 }
 @font-face { font-family: "Geist"; src: url("https://fonts.gstatic.com/s/geist/v5/gyBhhwUxId8gMGYQMKR3pzfaWI_Re-Q4mJPby1QNtA.woff2"); font-display: swap; font-style: normal; font-weight: 700 }
 
-:root {
+:root, :root[data-theme="dark"] {
   --gutter: clamp(16px, 1.35vw, 32px);
-  --page: #fff;
-  --surface: #fafafa;
-  --ink: #090909;
-  --muted: #585858;
-  --line: #ddd;
-  --soft: #eee;
-  --forest: #383838;
+  color-scheme: dark;
   --lime: #b2cbff;
   font-family: Geist, Arial, sans-serif;
   background: var(--page);
-}
-:root[data-theme="dark"] {
   --page: #000;
   --surface: #101010;
   --ink: #fff;

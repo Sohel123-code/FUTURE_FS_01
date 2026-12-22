@@ -110,7 +110,6 @@ export default function App({ pages = lazyPages }) {
   const [displayed, setDisplayed] = useState(location);
   const { pathname, key: locationKey } = displayed;
   const pending = useRef(null);
-  const [theme, setTheme] = useState("dark");
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef(null);
   const previousPath = useRef(pathname);
@@ -139,28 +138,6 @@ export default function App({ pages = lazyPages }) {
     };
   }, [location]);
 
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("eshaq-theme") === "light") setTheme("light");
-    } catch {
-      /* Storage can be disabled. */
-    }
-  }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
-  }, [theme]);
-  function toggleTheme() {
-    const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
-    try {
-      localStorage.setItem("eshaq-theme", next);
-    } catch {
-      /* Storage can be disabled. */
-    }
-  }
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = () =>
@@ -229,13 +206,6 @@ export default function App({ pages = lazyPages }) {
             ))}
           </nav>
           <div className="nav-actions">
-            <button
-              className="icon-button theme-toggle"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-            >
-              <Icon name={theme === "light" ? "moon" : "sun"} size={19} />
-            </button>
             <button
               ref={menuButton}
               className="icon-button menu-toggle"
