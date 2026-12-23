@@ -75,6 +75,21 @@ function Cover() {
 }
 
 function ContactDraft() {
+  const draft = React.useRef(null);
+  React.useEffect(() => {
+    const section = draft.current;
+    if (!("IntersectionObserver" in window)) {
+      section.classList.add("photo-ready");
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      section.classList.add("photo-ready");
+      observer.disconnect();
+    }, { rootMargin: "480px" });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
   function compose(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -83,7 +98,7 @@ function ContactDraft() {
   }
 
   return (
-    <section className="contact-draft" aria-label="Email Eshaq">
+    <section className="contact-draft" aria-label="Email Eshaq" ref={draft}>
       <form onSubmit={compose}>
         Hello Eshaq, I am <input aria-label="Your name" name="name" autoComplete="name" placeholder="your name" required />.{" "}
         I am making <input aria-label="Project" name="project" placeholder="a new app" required />{" "}
@@ -200,8 +215,8 @@ export default function App({ pages = lazyPages }) {
             aria-label="Main navigation"
           >
             {navLinks.map((link) => (
-              <NavLink key={link.to} to={link.to} end={link.to === "/"}>
-                {link.label}
+              <NavLink key={link.to} to={link.to} end={link.to === "/"} aria-label={link.label}>
+                <span className="nav-roll"><span data-label={link.label}>{link.label}</span></span>
               </NavLink>
             ))}
           </nav>

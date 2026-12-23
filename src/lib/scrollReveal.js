@@ -24,6 +24,10 @@ export function observeReveal(element) {
     exitObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
+          // Load once inside the buffer, including when scroll restoration lands here.
+          if (entry.isIntersecting && entry.target.classList.contains("hero-art")) {
+            entry.target.classList.add("photo-ready");
+          }
           if (
             !entry.isIntersecting &&
             !entry.target.contains(document.activeElement)

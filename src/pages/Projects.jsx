@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   projects,
   basicProjects,
@@ -26,6 +26,49 @@ export default function Projects() {
   const [view, setView] = useState("Reel");
   const [current, setCurrent] = useState(0);
   const selected = filters.find((filter) => filter.key === active);
+  const reel = useRef(null);
+
+  useEffect(() => {
+    if (view !== "Reel" || selected.items.length < 2) return;
+    const list = reel.current;
+    const preview = list.querySelector(".reel-preview");
+    const rows = Array.from(list.querySelectorAll("a:not(.reel-preview)"));
+    const compact = window.matchMedia("(max-width: 800px)");
+    let frame;
+
+    function syncPreview() {
+      frame = null;
+      const bounds = list.getBoundingClientRect();
+      if (bounds.top >= innerHeight || bounds.bottom <= 0) return;
+      const focused = document.activeElement;
+      if (rows.includes(focused) && focused.matches(":focus-visible")) {
+        const rect = focused.getBoundingClientRect();
+        const top = compact.matches ? preview.getBoundingClientRect().bottom : 64;
+        if (rect.bottom > top && rect.top < innerHeight) {
+          setCurrent(rows.indexOf(focused));
+          return;
+        }
+      }
+      // Follow the first readable row below the pinned preview on phones.
+      const line = compact.matches
+        ? parseFloat(getComputedStyle(preview).top) + preview.offsetHeight + 56
+        : innerHeight * 0.5;
+      const index = rows.findIndex(row => row.getBoundingClientRect().bottom > line);
+      setCurrent(index === -1 ? rows.length - 1 : index);
+    }
+
+    function schedule() {
+      if (frame == null) frame = requestAnimationFrame(syncPreview);
+    }
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [selected, view]);
   return (
     <div className="container interior-page work-page">
       <PageHeading
@@ -62,6 +105,7 @@ export default function Projects() {
       </p>
       <div
         className={view === "Reel" ? "project-reel" : "project-grid"}
+        ref={reel}
         key={active + view}
         style={{ "--count": selected.items.length }}
       >
@@ -73,7 +117,9 @@ export default function Projects() {
               href={project.link}
               target="_blank"
               rel="noreferrer"
-              onMouseEnter={() => setCurrent(index)}
+              onPointerMove={event => {
+                if (event.pointerType === "mouse" && current !== index) setCurrent(index);
+              }}
               onFocus={() => setCurrent(index)}
             >
               {project.title}
@@ -84,7 +130,7 @@ export default function Projects() {
         {view === "Reel" && selected.items.length > 0 && (
           <a className="reel-preview" href={selected.items[current].link}
             target="_blank" rel="noreferrer" aria-label={selected.items[current].title}>
-            <img key={selected.items[current].title} src={selected.items[current].img} alt="" />
+            <img key={selected.items[current].title} src={selected.items[current].img} alt="" decoding="async" />
           </a>
         )}
       </div>
